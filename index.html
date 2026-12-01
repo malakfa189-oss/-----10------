@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تطبيق الطقس</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 28px 16px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 620px;
+      margin: auto;
+      background-color: #ffffff;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .header .badge {
+      display: inline-block;
+      background-color: #dbeafe;
+      color: #1d4ed8;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .header h1 {
+      font-size: 1.75rem;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      font-size: 0.95rem;
+      color: #475569;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    #cityInput {
+      flex: 1;
+      padding: 12px 14px;
+      font-size: 1rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      outline: none;
+    }
+
+    #cityInput:focus {
+      border-color: #2563eb;
+    }
+
+    #searchBtn {
+      padding: 12px 22px;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      background-color: #2563eb;
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    #searchBtn:hover {
+      background-color: #1d4ed8;
+    }
+
+    .status-msg {
+      text-align: center;
+      font-size: 0.95rem;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .status-msg.loading {
+      display: block;
+      background-color: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .status-msg.error {
+      display: block;
+      background-color: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .weather-card {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .weather-card.visible {
+      display: block;
+    }
+
+    .weather-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .city-name {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .country-name {
+      font-size: 0.92rem;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .temp-value {
+      font-size: 2.5rem;
+      font-weight: 700;
+    }
+
+    .weather-details {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      background-color: rgba(255, 255, 255, 0.14);
+      padding: 12px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .detail-item span {
+      display: block;
+      font-size: 0.82rem;
+      opacity: 0.88;
+      margin-bottom: 4px;
+    }
+
+    .detail-item strong {
+      font-size: 1rem;
+    }
+
+    .history-section {
+      border-top: 1px solid #e2e8f0;
+      padding-top: 16px;
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .history-header h2 {
+      font-size: 1.05rem;
+      color: #1e293b;
+    }
+
+    #clearHistoryBtn {
+      border: none;
+      background-color: #fee2e2;
+      color: #b91c1c;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    #clearHistoryBtn:hover {
+      background-color: #fecaca;
+    }
+
+    .history-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      list-style: none;
+    }
+
+    .history-chip {
+      background-color: #f8fafc;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .history-chip:hover {
+      background-color: #e2e8f0;
+    }
+
+    .empty-history {
+      font-size: 0.9rem;
+      color: #64748b;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 0.9rem;
+      color: #475569;
+      line-height: 1.7;
+    }
+  </style>
+</head>
+<body>
+  <main class="app-container">
+    <div class="header">
+      <span class="badge">الأسبوع 10 — واجهة Fetch API والتخزين المحلي (localStorage)</span>
+      <h1>المهمة 01 - تطبيق الطقس</h1>
+      <p>جامعة الأقصى — استعلام حالة الطقس وحفظ عمليات البحث الأخيرة</p>
+    </div>
+
+    <div class="search-box">
+      <input type="text" id="cityInput" placeholder="اكتب اسم المدينة (مثلاً: London أو Gaza أو Tokyo)...">
+      <button type="button" id="searchBtn">بحث</button>
+    </div>
+
+    <div id="statusMsg" class="status-msg"></div>
+
+    <section id="weatherCard" class="weather-card">
+      <div class="weather-top">
+        <div>
+          <div id="cityName" class="city-name">Gaza</div>
+          <div id="countryName" class="country-name">Palestine</div>
+        </div>
+        <div id="temperature" class="temp-value">--°C</div>
+      </div>
+
+      <div class="weather-details">
+        <div class="detail-item">
+          <span>الحالة الجوية</span>
+          <strong id="weatherCondition">--</strong>
+        </div>
+        <div class="detail-item">
+          <span>سرعة الرياح</span>
+          <strong id="windSpeed">-- km/h</strong>
+        </div>
+        <div class="detail-item">
+          <span>الرطوبة</span>
+          <strong id="humidity">--%</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="history-section">
+      <div class="history-header">
+        <h2>عمليات البحث الأخيرة</h2>
+        <button type="button" id="clearHistoryBtn">مسح السجل</button>
+      </div>
+      <ul id="historyList" class="history-list"></ul>
+      <p id="emptyHistory" class="empty-history">لا توجد عمليات بحث محفوظة بعد.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>جامعة الأقصى — كلية الإدارة — تصميم وإدارة مواقع الإنترنت 1</p>
+    <p>ملك فايز العسلي | نظم معلومات إدارية وتجارية معاصرة</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
